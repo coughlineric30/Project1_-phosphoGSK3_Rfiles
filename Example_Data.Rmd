@@ -1,0 +1,56 @@
+---
+title: "ExampleData"
+author: "Eric Coughlin"
+date: "2026-02-20"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(ggplot2)
+library(tidyverse)
+library(readxl)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r Import data}
+phosphodata <- read_excel("Example_Data.xlsx")
+```
+
+```{r Graph Data}
+sample_levels <- c("Recovery", "CTRL", "ALP", "CalyA_FK", "AKTa", "AKTi", "AB_5nM", "AB_25nM", "AB_50nM")
+phosphodata$Timepoint <- as.factor(phosphodata$Timepoint)
+phosphodata$Sample <- factor(phosphodata$Sample , levels = sample_levels)
+
+ggplot(data = phosphodata,
+       mapping = aes(x = Sample,y = phosphoGSK, fill = Timepoint)) +
+  geom_col(position = position_dodge2(width = 0.9, preserve = "single")) +
+  labs(y = "pGSK3/GSK3",
+       title = "Example Data",
+       fill= "Incubation Time (hrs)") +
+  theme_bw() 
+
+ggplot(data = phosphodata,
+       mapping = aes(x = Timepoint,y = phosphoGSK, fill = Sample)) +
+  geom_col(position = position_dodge2(width = 0.9, preserve = "single")) +
+  labs(y = "pGSK3/GSK3",
+       title = "Example Data",
+       fill= "Incubation Time (hrs)") +
+  theme_bw() 
+
+ggplot(data = phosphodata,
+       mapping = aes(x = Sample,y = phosphoGSK, fill = Sample)) +
+  labs(y = "pGSK3/GSK3",
+       title = "Example Data",
+       fill= "Condition") +
+  theme_bw()+
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))+
+  facet_grid(~D_V, scales = "free")+
+  geom_col(position = position_dodge2(width = 0.9, preserve = "single"))
+
+```
